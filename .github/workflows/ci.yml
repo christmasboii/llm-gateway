@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - run: go vet ./...
+      - run: test -z "$(gofmt -l .)"
+      - run: go test -race -count=1 ./...
+      - name: Gateway overhead benchmark (mock upstream)
+        run: go run ./cmd/loadtest -n 20000 -c 64
+      - name: Docker image builds
+        run: docker build -t llm-gateway .

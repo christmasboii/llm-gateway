@@ -1,0 +1,28 @@
+{
+  "listen": ":8080",
+  "providers": [
+    { "name": "anthropic", "type": "anthropic", "api_key_env": "ANTHROPIC_API_KEY", "server_fallback": true },
+    { "name": "local", "type": "openai_compatible", "base_url": "http://localhost:11434" },
+    { "name": "mock", "type": "mock", "mock_delay_ms": 0 }
+  ],
+  "routes": {
+    "smart": { "targets": [
+      { "provider": "anthropic", "model": "claude-opus-5-5", "input_per_mtok": 4.0, "output_per_mtok": 20.0 },
+      { "provider": "anthropic", "model": "claude-sonnet-5-5", "input_per_mtok": 2.0, "output_per_mtok": 10.0 },
+      { "provider": "local", "model": "llama3.1" }
+    ]},
+    "fast": { "targets": [
+      { "provider": "anthropic", "model": "claude-haiku-5-5", "input_per_mtok": 0.10, "output_per_mtok": 0.50 }
+    ]},
+    "echo": { "targets": [ { "provider": "mock", "model": "echo" } ] }
+  },
+  "keys": [
+    { "name": "demo", "sha256": "a52782e3a2d4dd2f95f640b9abfb3b2a6b8e722c65f55be830f6e5f619f7f873", "rpm": 600, "tpm": 2000000 }
+  ],
+  "cache_entries": 10000,
+  "cache_ttl_seconds": 600,
+  "max_retries": 2,
+  "breaker_failures": 5,
+  "breaker_cooldown_seconds": 30,
+  "upstream_timeout_seconds": 600
+}
